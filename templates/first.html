@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Deep Fake Detection</title>
+  <meta content="AI-powered deepfake detection for videos and images" name="description">
+  <meta content="deepfake detection, AI, artificial intelligence, face detection" name="keywords">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+        --bg: #000000;
+        --text: #F0F0F0;
+        --accent: #00BCD4;
+        --accent-2: #FF4081;
+        --muted: #222222;
+        --glass: rgba(255, 255, 255, 0.06);
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.6;
+        overflow-x: hidden;
+    }
+
+    body {
+      padding-top: 90px; /* height of header */
+    }
+
+
+    /* Header */
+    header {
+        background: var(--muted);
+        backdrop-filter: blur(10px);
+        padding: 1.25rem 2rem;
+        position: fixed;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+        border-bottom: 1px solid var(--glass);
+    }
+
+    .container-fluid {
+        max-width: 1400px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .hero {
+      min-height: calc(100vh - 90px);
+      text-align: center;
+      padding: 4rem 2rem 3rem;
+      background: radial-gradient(
+        circle at center,
+        rgba(0,188,212,0.12),
+        rgba(0,0,0,0.95) 60%
+      );
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-text {
+      max-width: 720px;
+      margin: 0 auto 2.5rem;
+      font-size: 1.05rem;
+      color: rgba(240,240,240,0.9);
+    }
+
+
+    .detect-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .detect-box {
+      padding: 2.2rem 1.8rem;
+      background: linear-gradient(
+        180deg,
+        rgba(255,255,255,0.08),
+        rgba(255,255,255,0.03)
+      );
+      border: 1px solid rgba(0,188,212,0.4);
+      border-radius: 16px;
+      text-decoration: none;
+      color: #ffffff;
+      transition: all 0.25s ease;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    }
+
+    .detect-box h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.6rem;
+      color: var(--accent);
+    }
+
+    .detect-box p {
+      font-size: 0.95rem;
+      color: rgba(240,240,240,0.9);
+    }
+
+    .detect-box:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--accent);
+      box-shadow: 0 18px 44px rgba(0,188,212,0.35);
+    }
+
+
+    header h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    header h1 a {
+        color: var(--text);
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    header h1 a:hover {
+        color: var(--accent);
+    }
+
+    /* Navigation */
+    .navbar ul {
+        list-style: none;
+        display: flex;
+        gap: 2rem;
+        align-items: center;
+    }
+
+    .nav-link {
+        color: var(--text);
+        text-decoration: none;
+        font-weight: 500;
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+        color: var(--accent);
+        background: var(--glass);
+    }
+
+    .nav-link.active {
+        color: var(--accent);
+        background: var(--glass);
+    }
+    /* ====== Minimal About styles ====== */
+    #about { padding: 3rem 1.5rem; background: var(--muted); color: var(--text); }
+    #about .wrap { max-width: 1200px; margin: 0 auto; }
+
+    .title { text-align:center; margin-bottom:2.25rem; }
+    .title h2 { color:var(--accent); font-size:2rem; margin-bottom:.35rem; }
+    .title p { color:rgba(240,240,240,0.9); margin:0 auto; max-width:720px; }
+
+    /* grid: 2 columns, bottom item spans both */
+    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.6rem; align-items: start; }
+
+    /* card base */
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.006));
+      border: 1px solid rgba(255,255,255,0.03);
+      border-radius: 12px;
+      padding: 1.6rem;
+      min-height: 200px;
+      box-shadow: 0 10px 22px rgba(0,0,0,0.55);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+    .card:hover { transform: translateY(-6px); box-shadow: 0 22px 48px rgba(0,0,0,0.6); }
+
+    .card h3 { color: var(--accent); margin-bottom: .6rem; font-size:1.25rem; }
+    .card p, .card ul { color: rgba(240,240,240,0.95); line-height:1.6; font-size:1rem; margin:0; }
+    .card ul { padding-left: 1rem; margin-top: .5rem; list-style: none; }
+    .card ul li { position: relative; padding-left: 1.2rem; margin-bottom: .55rem; }
+    .card ul li::before { content: '▸'; position: absolute; left: 0; color: var(--accent); }
+
+    /* full-width bottom card */
+    .card.full { grid-column: 1 / -1; display: flex; gap: 1rem; align-items: stretch; min-height: 220px; }
+    .full-text { flex: 1; display:flex; flex-direction:column; justify-content:center; padding-right: .5rem; }
+    .full-illo { width: 300px; max-width: 35%; display:flex; align-items:center; justify-content:center; }
+    .full-illo img { width:100%; height:auto; border-radius: 10px; border:1px solid rgba(255,255,255,0.03); }
+
+    /* responsive */
+    @media (max-width: 980px) {
+      .grid { grid-template-columns: 1fr; }
+      .card.full { flex-direction: column; }
+      .full-illo { width:100%; max-width:100%; margin-top: .8rem; }
+    }
+
+    /* Footer */
+    footer {
+        background: var(--muted);
+        padding: 2rem;
+        text-align: center;
+        border-top: 1px solid var(--glass);
+    }
+
+    footer p {
+        margin: 0.5rem 0;
+        opacity: 0.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .navbar ul {
+            gap: 1rem;
+        }
+
+        .nav-link {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.9375rem;
+        }
+
+        #hero {
+            padding: 5rem 1.5rem 3rem;
+        }
+
+        #about {
+            padding: 3rem 1.5rem;
+        }
+
+        .row {
+            gap: 2rem;
+        }
+    }
+  </style>
+</head>
+
+<body>
+  <header id="header">
+    <div class="container-fluid">
+      <h1><a href="{{ url_for('first') }}"><span>TRUEVISION</span></a></h1>
+      <nav class="navbar">
+        <ul>
+          <li><a class="nav-link active" href="{{ url_for('first')}}">Home</a></li>
+          <li><a class="nav-link" href="{{ url_for('login')}}">Login</a></li>
+          <li><a class="nav-link" href="{{ url_for('chart')}}">Accuracy</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Deep Fake Detection using Artificial Intelligence</h1>
+
+   <p class="hero-text">
+      Our AI-powered system detects manipulated images and videos using deep learning models.  
+      Upload media to verify authenticity and prevent digital misinformation.
+    </p>
+
+    <div class="detect-container">
+      <a href="/image" class="detect-box">
+        <h3>🖼 Image Detection</h3>
+        <p>Upload an image to check whether it is real or AI-generated.</p>
+      </a>
+
+      <a href="/video" class="detect-box">
+        <h3>🎥 Video Detection</h3>
+        <p>Analyze videos frame-by-frame to detect deepfake manipulation.</p>
+      </a>
+    </div>
+  </section>
+
+
+    <!-- ====== ABOUT SECTION (replace existing) ====== -->
+  <section id="about">
+    <div class="wrap">
+      <div class="title">
+        <h2>About Our Technology</h2>
+        <p>Leveraging cutting-edge AI to detect manipulated media</p>
+      </div>
+
+      <div class="grid">
+        <article class="card">
+          <h3>Advanced Detection</h3>
+          <p>Our system uses state-of-the-art deep learning algorithms to identify deepfakes with high accuracy. We analyze facial features, expressions, and inconsistencies that human eyes might miss.</p>
+        </article>
+
+        <article class="card">
+          <h3>Real-time Analysis</h3>
+          <p>Get instant results with our powerful processing pipeline. Upload your media and receive detailed analysis within seconds, helping you verify content authenticity quickly.</p>
+        </article>
+
+        <!-- full-width bottom card -->
+        <article class="card full">
+          <div class="full-text">
+            <h3>How It Works</h3>
+            <ul>
+              <li>Upload your video or image through our secure platform</li>
+              <li>Our AI analyzes facial features, lighting, and artifacts</li>
+              <li>Receive a detailed confidence score and report</li>
+              <li>Review extracted frames and detection metrics</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Deep Fake Detection. All rights reserved.</p>
+    <p>Powered by Advanced AI Technology</p>
+  </footer>
+</body>
+</html>

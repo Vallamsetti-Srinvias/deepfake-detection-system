@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Model Accuracy - Deep Fake Detection</title>
+  <meta content="View detection accuracy metrics and performance charts" name="description">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #0A0A0A;
+      --text: #F0F0F0;
+      --accent: #00BCD4;
+      --accent-2: #FF4081;
+      --muted: #222222;
+      --glass: rgba(255, 255, 255, 0.06);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: var(--muted);
+      backdrop-filter: blur(10px);
+      padding: 1.25rem 2rem;
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      border-bottom: 1px solid var(--glass);
+    }
+
+    .container-fluid {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    header h1 a {
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    header h1 a:hover {
+      color: var(--accent);
+    }
+
+    .navbar ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    .nav-link {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--accent);
+      background: var(--glass);
+    }
+
+    .nav-link.active {
+      color: var(--accent);
+      background: var(--glass);
+    }
+
+    #hero {
+      min-height: 40vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--bg) 0%, #0d1117 100%);
+      padding: 8rem 2rem 4rem;
+      text-align: center;
+    }
+
+    #hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .section-title h2 {
+      font-size: 2.5rem;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-title p {
+      font-size: 1.125rem;
+      opacity: 0.8;
+    }
+
+    .chart-container {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 3rem;
+      text-align: center;
+    }
+
+    .chart-container img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 2rem;
+      margin-top: 3rem;
+    }
+
+    .metric-card {
+      background: var(--glass);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 2rem;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      text-align: center;
+      transition: transform 0.2s ease;
+    }
+
+    .metric-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .metric-value {
+      font-size: 3rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+    }
+
+    .metric-label {
+      font-size: 1.125rem;
+      opacity: 0.8;
+    }
+
+    /* ---------- UPDATED IMAGE GALLERY CSS (MATCH METRIC CARDS) ---------- */
+
+    .gallery-item {
+      background: var(--glass);
+      border-radius: 14px;
+      padding: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 320px;
+      transition: transform 0.2s ease;  /* SAME as metric cards */
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-4px);      /* SAME as metric cards */
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 220px;
+      object-fit: contain;
+      border-radius: 8px;
+      display:block;
+      background: rgba(0,0,0,0.06);
+    }
+
+    .gallery-caption {
+      margin-top: 14px;
+      font-weight:700;
+      color:var(--text);
+      opacity:0.95;
+      text-align:center;
+      font-size:1rem;
+    }
+
+    @media (max-width: 980px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-item { min-height: auto; }
+    }
+
+    footer {
+      background: var(--muted);
+      padding: 2rem;
+      text-align: center;
+      border-top: 1px solid var(--glass);
+      margin-top: 4rem;
+    }
+
+    @media (max-width: 768px) {
+      .navbar ul { gap: 1rem; }
+      .nav-link { padding: 0.375rem 0.75rem; font-size: 0.9375rem; }
+      #hero { padding: 6rem 1.5rem 3rem; }
+      main { padding: 3rem 1.5rem; }
+      .metrics-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <header id="header">
+    <div class="container-fluid">
+      <h1><a href="{{ url_for('first') }}"><span>TRUEVISION</span></a></h1>
+      <nav class="navbar">
+        <ul>
+          <li><a class="nav-link" href="{{ url_for('first')}}">Home</a></li>
+          <li><a class="nav-link" href="{{ url_for('login')}}">Login</a></li>
+          <li><a class="nav-link active" href="{{ url_for('chart')}}">Accuracy</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <section id="hero">
+    <div class="container">
+      <h1><span>Deep Fake Face Detection using Artificial Intelligence</span></h1>
+    </div>
+  </section>
+
+  <main>
+    <section class="work-process">
+      <div class="section-title">
+        <h2>Accuracy Plot</h2>
+        <p>Model performance metrics and training results</p>
+      </div>
+
+      <div class="chart-container">
+        <h2>Model accuracy chart showing training and validation performance</h2>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <div class="metric-value">96.5%</div>
+          <div class="metric-label">Detection Accuracy</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">92.3%</div>
+          <div class="metric-label">Precision</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">94.8%</div>
+          <div class="metric-label">Recall</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-value">93.5%</div>
+          <div class="metric-label">F1 Score</div>
+        </div>
+      </div>
+
+      <!-- ================= IMAGE GALLERY ================= -->
+      <div class="gallery-wrapper" style="margin-top: 3rem;">
+
+        <div class="gallery-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem;">
+
+          <figure class="gallery-item">
+            <img src="/static/img/archi.png" alt="Architecture Diagram">
+            <figcaption class="gallery-caption">
+              Architecture Diagram
+            </figcaption>
+          </figure>
+
+          <figure class="gallery-item">
+            <img src="/static/img/plot1.png" alt="Plot 1">
+            <figcaption class="gallery-caption">
+              Plot 1
+            </figcaption>
+          </figure>
+
+          <figure class="gallery-item">
+            <img src="/static/img/plot2.png" alt="Plot 2">
+            <figcaption class="gallery-caption">
+              Plot 2
+            </figcaption>
+          </figure>
+
+          <figure class="gallery-item">
+            <img src="/static/img/plot4.png" alt="Plot 4">
+            <figcaption class="gallery-caption">
+              Plot 4
+            </figcaption>
+          </figure>
+
+        </div>
+      </div>
+      <!-- ================= END GALLERY ================= -->
+
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Deep Fake Detection. All rights reserved.</p>
+    <p>Powered by Advanced AI Technology</p>
+  </footer>
+</body>
+</html>

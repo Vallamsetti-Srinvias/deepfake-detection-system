@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Deepfake Detection</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg: #0A0A0A;
+            --text: #F0F0F0;
+            --accent: #00BCD4;
+            --accent-2: #FF4081;
+            --muted: #222222;
+            --glass: rgba(255, 255, 255, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--muted);
+            backdrop-filter: blur(10px);
+            padding: 1.25rem 2rem;
+            border-bottom: 1px solid var(--glass);
+        }
+
+        header a {
+            color: var(--text);
+            text-decoration: none;
+            font-size: 1.125rem;
+            font-weight: 600;
+            transition: color 0.2s ease;
+        }
+
+        header a:hover {
+            color: var(--accent);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 3rem 1rem;
+        }
+
+        .hero-title {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--text) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.125rem;
+            max-width: 700px;
+            margin: 0 auto;
+            opacity: 0.8;
+            line-height: 1.8;
+        }
+
+        .upload-section-wrapper {
+            margin: 3rem 0;
+        }
+
+        .upload-section-title {
+            text-align: center;
+            font-size: 1.75rem;
+            color: var(--accent);
+            margin-bottom: 2rem;
+        }
+
+        .upload-container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .upload-area {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 2px dashed var(--accent);
+            border-radius: 12px;
+            padding: 4rem 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover {
+            border-color: var(--accent-2);
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .upload-icon {
+            font-size: 4rem;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .upload-area h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .upload-area p {
+            opacity: 0.7;
+        }
+
+        .browse-link {
+            color: var(--accent);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .upload-info {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.9375rem;
+            opacity: 0.7;
+        }
+
+        /* Loading Section */
+        .loading-section-wrapper {
+            max-width: 500px;
+            margin: 3rem auto;
+        }
+
+        .loading-section {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 3rem 2rem;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid var(--muted);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1.5rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-section h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--accent);
+        }
+
+        /* ===== Model Info Section ===== */
+
+        .model-info-section {
+        padding: 2.5rem 1.5rem 3.5rem;
+        max-width: 1100px;
+        margin: 0 auto;
+        }
+
+        .model-info-container {
+        background: radial-gradient(circle at top left,
+                    rgba(0, 138, 156, 0.18),
+                    rgba(10, 10, 10, 0.96));
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        padding: 2.25rem 2.5rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+        gap: 2.5rem;
+        align-items: center;
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.9);
+        }
+
+        /* Stats (left side) */
+
+        .model-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+        }
+
+        .stat-item {
+        padding: 1.15rem 1.35rem;
+        border-radius: 18px;
+        background: radial-gradient(circle at top left,
+                    rgba(0, 177, 200, 0.22),
+                    rgba(3, 3, 3, 0.95));
+        border: 1px solid rgba(255, 255, 255, 0.10);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.85);
+        transition: transform 0.18s ease, box-shadow 0.18s ease,
+                    border-color 0.18s ease;
+        }
+
+        .stat-item:hover {
+        transform: translateY(-3px);
+        border-color: rgba(0, 0, 0, 0.9);
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.95);
+         }
+
+        .stat-number {
+        font-size: 1.9rem;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 0.35rem;
+        }
+
+        .stat-label {
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: rgba(240, 240, 240, 0.75);
+        }
+
+        /* Description (right side) */
+
+        .model-description h3 {
+        font-size: 1.6rem;
+        font-weight: 650;
+        margin-bottom: 0.9rem;
+        }
+
+        .model-description p {
+        color: rgba(235, 235, 235, 0.9);   /* brighter text for readability */
+        line-height: 1.8;
+        font-size: 0.98rem;
+        max-width: 36rem;
+        }
+
+        /* Responsive */
+
+        @media (max-width: 900px) {
+        .model-info-container {
+            grid-template-columns: 1fr;
+            padding: 2rem 1.6rem;
+            gap: 2rem;
+        }
+
+        .model-stats {
+            flex-direction: row;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .stat-item {
+            min-width: 140px;
+        }
+
+        .model-info-section {
+            padding-inline: 1.2rem;
+        }
+        }
+
+        @media (max-width: 600px) {
+        .stat-item {
+            min-width: 130px;
+        }
+
+        .model-description h3 {
+            font-size: 1.35rem;
+        }
+
+        .model-description p {
+            font-size: 0.94rem;
+        }
+        }
+
+
+        /* Results Section */
+        .results-section-wrapper {
+            max-width: 900px;
+            margin: 3rem auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            color: var(--accent);
+            margin-bottom: 2rem;
+        }
+
+        .result-container {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .image-preview {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .image-preview img {
+            max-width: 100%;
+            max-height: 500px;
+            border-radius: 12px;
+            border: 2px solid var(--glass);
+        }
+
+        .result-info {
+            text-align: center;
+        }
+
+        .result-info h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .label-text {
+            font-size: 1.75rem;
+            font-weight: 700;
+            padding: 0.5rem 1.5rem;
+            border-radius: 8px;
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        .label-text.fake {
+            background: var(--accent-2);
+        }
+
+        .confidence-badge {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent);
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 12px;
+            background: var(--muted);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .confidence-progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 0.875rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--bg);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 188, 212, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--glass);
+            color: var(--text);
+            border: 1px solid var(--accent);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        footer {
+            background: var(--muted);
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 4rem;
+            border-top: 1px solid var(--glass);
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                padding: 1.5rem;
+            }
+
+            .upload-area {
+                padding: 3rem 1.5rem;
+            }
+
+            .result-actions {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="/">Home</a>
+    </header>
+
+    <div class="main-container">
+        <main class="main-content">
+            <div class="hero-section">
+                <div class="hero-text">
+                    <h2 class="hero-title">AI-Powered Deepfake Image Detection</h2>
+                    <p class="hero-subtitle">Upload an image to analyze whether it's real or artificially generated using advanced machine learning technology.</p>
+                </div>
+            </div>
+
+            <div class="upload-section-wrapper" id="uploadSectionWrapper">
+                <h2 class="upload-section-title">Upload Your Image</h2>
+                <div class="upload-container" id="uploadContainer">
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <h3>Drag & Drop Image Here</h3>
+                        <p>or <span class="browse-link">click to select file</span></p>
+                        <input type="file" id="fileInput" accept="image/*" style="display: none;">
+                    </div>
+                    <div class="upload-info">
+                        <p><strong>Supported:</strong> JPG, PNG, GIF, BMP | <strong>Max:</strong> 16MB</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="loading-section-wrapper" id="loadingSectionWrapper" style="display: none;">
+                <div class="loading-section" id="loadingSection">
+                    <div class="spinner"></div>
+                    <h3>Analyzing Image...</h3>
+                    <p>Please wait while our AI processes your image</p>
+                </div>
+            </div>
+
+            <div class="results-section-wrapper" id="resultsSectionWrapper" style="display: none;">
+                <div class="results-section" id="resultsSection">
+                    <h2 class="section-title">Analysis Results</h2>
+                    <div class="result-container">
+                        <div class="image-preview">
+                            <img id="analyzedImage" src="" alt="Analyzed Image" />
+                        </div>
+                        
+                        <div class="result-info">
+                            <h3>Analysis Complete</h3>
+                            <div class="result-label">
+                                <span class="label-text" id="resultLabel">Real</span>
+                                <span class="confidence-badge" id="confidenceBadge">95.2%</span>
+                            </div>
+                            <div class="confidence-bar">
+                                <div class="confidence-progress" id="confidenceProgress"></div>
+                            </div>
+                            
+                            <div class="result-actions">
+                                <button class="btn btn-primary" onclick="location.reload()">Analyze Another</button>
+                                <a href="/" class="btn btn-secondary">Back to Home</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <div class="model-info-section" id="modelInfoSection">
+        <div class="model-info-container">
+            <div class="model-stats">
+                <div class="stat-item">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-label">Model Accuracy</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">190K+</div>
+                    <div class="stat-label">Training Images</div>
+                </div>
+                <div class="stat-item">
+                     <div class="stat-number">MobileNet</div>
+                    <div class="stat-label">Transfer Learning</div>
+                </div>
+                </div>
+                    <div class="model-description">
+                        <h3>About Our Model</h3>
+                        <p>Our deepfake detection system is built using MobileNet architecture with transfer learning techniques. The model has been trained on over 190,000 diverse images and achieves an accuracy of 95% in distinguishing between real and artificially generated content.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <footer>
+        <p>&copy; 2025 Deep Fake Detection. All rights reserved.</p>
+    </footer>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+    const uploadArea      = document.getElementById('uploadArea');
+    const fileInput       = document.getElementById('fileInput');
+    const uploadWrapper   = document.getElementById('uploadSectionWrapper');
+    const loadingWrapper  = document.getElementById('loadingSectionWrapper');
+    const resultsWrapper  = document.getElementById('resultsSectionWrapper');
+
+    // Click to open file dialog
+    uploadArea.addEventListener('click', () => fileInput.click());
+
+    // Drag & drop events
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, preventDefaults, false);
+    });
+
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, () => {
+            uploadArea.style.borderColor = 'var(--accent-2)';
+            uploadArea.style.background = 'rgba(255, 255, 255, 0.08)';
+        }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, () => {
+            uploadArea.style.borderColor = 'var(--accent)';
+            uploadArea.style.background = 'var(--glass)';
+        }, false);
+    });
+
+    uploadArea.addEventListener('drop', handleDrop, false);
+    fileInput.addEventListener('change', handleFiles, false);
+
+    function handleDrop(e) {
+        const dt    = e.dataTransfer;
+        const files = dt.files;
+        handleFile(files[0]);
+    }
+
+    function handleFiles(e) {
+        const files = e.target.files;
+        handleFile(files[0]);
+    }
+
+    function handleFile(file) {
+        if (!file || !file.type.startsWith('image/')) {
+            alert('Please upload a valid image file');
+            return;
+        }
+
+        // show loading
+        uploadWrapper.style.display  = 'none';
+        resultsWrapper.style.display = 'none';
+        loadingWrapper.style.display = 'block';
+
+        uploadFile(file);
+    }
+
+    async function uploadFile(file) {
+        const formData = new FormData();
+        formData.append('file', file);   // backend must use request.files['file']
+
+        try {
+            const response = await fetch('/analyze', {
+                method: 'POST',
+                body: formData
+            });
+
+            const result = await response.json();
+            console.log('Result:', result);
+
+            if (result.success) {
+                showResults(result);
+            } else {
+                showError(result.error || 'Analysis failed');
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            showError('Network error');
+        }
+    }
+
+    function showResults(result) {
+        loadingWrapper.style.display = 'none';
+        uploadWrapper.style.display  = 'none';
+        resultsWrapper.style.display = 'block';
+
+        document.getElementById('analyzedImage').src = result.image_url;
+        const labelEl      = document.getElementById('resultLabel');
+        const badgeEl      = document.getElementById('confidenceBadge');
+        const progressEl   = document.getElementById('confidenceProgress');
+
+        labelEl.textContent = result.label;
+        badgeEl.textContent = result.confidence;
+
+        // If backend sends 0–1 float
+        progressEl.style.width = (result.confidence_score * 100) + '%';
+
+        // style: Real vs Fake
+        labelEl.className = 'label-text' + (result.label === 'Real' ? '' : ' fake');
+        }
+
+        function showError(message) {
+        alert(message);
+        loadingWrapper.style.display = 'none';
+        resultsWrapper.style.display = 'none';
+        uploadWrapper.style.display  = 'block';
+        }
+    });
+    </script>
+
+</body>
+</html>
